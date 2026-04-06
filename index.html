@@ -1,0 +1,131 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Job Board</title>
+<style>
+body {
+  font-family: Arial;
+  margin: 0;
+  background: #f4f4f4;
+}
+header {
+  background: #333;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+.container {
+  padding: 20px;
+}
+.job {
+  background: white;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 8px;
+}
+button {
+  padding: 8px 12px;
+  margin-top: 10px;
+  background: #28a745;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+input {
+  padding: 8px;
+  width: 200px;
+}
+.form {
+  background: white;
+  padding: 15px;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>💼 Job Board</h1>
+  <p>Find your dream job</p>
+</header>
+
+<div class="container">
+
+  <!-- Search -->
+  <input type="text" id="search" placeholder="Search job..." onkeyup="searchJobs()">
+
+  <!-- Job List -->
+  <div id="jobList"></div>
+
+  <!-- Add Job -->
+  <div class="form">
+    <h3>Post a Job</h3>
+    <input id="title" placeholder="Job Title"><br><br>
+    <input id="company" placeholder="Company"><br><br>
+    <input id="location" placeholder="Location"><br><br>
+    <button onclick="addJob()">Post Job</button>
+  </div>
+
+</div>
+
+<script>
+// Sample Jobs
+let jobs = [
+  {title:"Frontend Developer", company:"Google", location:"Hyderabad"},
+  {title:"Backend Developer", company:"Amazon", location:"Bangalore"}
+];
+
+// Display Jobs
+function displayJobs(data) {
+  let list = document.getElementById("jobList");
+  list.innerHTML = "";
+  data.forEach((job, index) => {
+    list.innerHTML += `
+      <div class="job">
+        <h3>${job.title}</h3>
+        <p><b>Company:</b> ${job.company}</p>
+        <p><b>Location:</b> ${job.location}</p>
+        <button onclick="applyJob(${index})">Apply</button>
+      </div>
+    `;
+  });
+}
+
+// Add Job
+function addJob() {
+  let title = document.getElementById("title").value;
+  let company = document.getElementById("company").value;
+  let location = document.getElementById("location").value;
+
+  if(title && company && location){
+    jobs.push({title, company, location});
+    displayJobs(jobs);
+    alert("Job Posted!");
+  } else {
+    alert("Fill all fields");
+  }
+}
+
+// Apply Job
+function applyJob(index) {
+  alert("Applied for " + jobs[index].title);
+}
+
+// Search
+function searchJobs() {
+  let key = document.getElementById("search").value.toLowerCase();
+  let filtered = jobs.filter(job =>
+    job.title.toLowerCase().includes(key)
+  );
+  displayJobs(filtered);
+}
+
+// Initial Load
+displayJobs(jobs);
+
+</script>
+
+</body>
+</html>

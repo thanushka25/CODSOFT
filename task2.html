@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>✨ Online Quiz Maker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  text-align: center;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+  padding: 20px;
+}
+
+h1 {
+  margin-top: 30px;
+}
+
+.card {
+  background: rgba(255,255,255,0.1);
+  padding: 20px;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  margin-top: 20px;
+}
+
+input {
+  width: 90%;
+  padding: 10px;
+  margin: 5px;
+  border-radius: 10px;
+  border: none;
+}
+
+button {
+  padding: 12px 20px;
+  margin: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #ff7eb3;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+  background: #ff4f9a;
+}
+
+.option {
+  display: block;
+  margin: 10px;
+  padding: 10px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: rgba(255,255,255,0.4);
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🧠 Quiz Maker</h1>
+
+<div id="home" class="card">
+  <h2>Welcome!</h2>
+  <button onclick="showCreate()">Create Quiz</button>
+  <button onclick="showQuizList()">Take Quiz</button>
+</div>
+
+<!-- CREATE QUIZ -->
+<div id="create" class="card hidden">
+  <h2>Create Quiz</h2>
+  <input id="title" placeholder="Quiz Title"><br>
+  <div id="questions"></div>
+  <button onclick="addQuestion()">+ Add Question</button><br>
+  <button onclick="saveQuiz()">Save Quiz</button>
+  <button onclick="goHome()">Back</button>
+</div>
+
+<!-- QUIZ LIST -->
+<div id="list" class="card hidden">
+  <h2>Available Quizzes</h2>
+  <div id="quizList"></div>
+  <button onclick="goHome()">Back</button>
+</div>
+
+<!-- TAKE QUIZ -->
+<div id="quiz" class="card hidden">
+  <h2 id="quizTitle"></h2>
+  <h3 id="question"></h3>
+  <div id="options"></div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="card hidden">
+  <h2>🎉 Result</h2>
+  <h3 id="score"></h3>
+  <div id="answers"></div>
+  <button onclick="goHome()">Home</button>
+</div>
+
+</div>
+
+<script>
+let quizzes = JSON.parse(localStorage.getItem("quizzes")) || [];
+let currentQuiz, index = 0, score = 0;
+
+// Navigation
+function showCreate() {
+  hideAll();
+  document.getElementById("create").classList.remove("hidden");
+}
+
+function showQuizList() {
+  hideAll();
+  document.getElementById("list").classList.remove("hidden");
+  displayQuizzes();
+}
+
+function goHome() {
+  hideAll();
+  document.getElementById("home").classList.remove("hidden");
+}
+
+function hideAll() {
+  document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+}
+
+// Add Question
+function addQuestion() {
+  let div = document.createElement("div");
+  div.innerHTML = `
+    <input placeholder="Question"><br>
+    <input placeholder="Option 1"><br>
+    <input placeholder="Option 2"><br>
+    <input placeholder="Option 3"><br>
+    <input placeholder="Option 4"><br>
+    <input placeholder="Correct Answer"><hr>
+  `;
+  document.getElementById("questions").appendChild(div);
+}
+
+// Save Quiz
+function saveQuiz() {
+  let title = document.getElementById("title").value;
+  let qDivs = document.getElementById("questions").children;
+  let questions = [];
+
+  for (let div of qDivs) {
+    let inputs = div.getElementsByTagName("input");
+    questions.push({
+      q: inputs[0].value,
+      options: [
+        inputs[1].value,
+        inputs[2].value,
+        inputs[3].value,
+        inputs[4].value
+      ],
+      answer: inputs[5].value
+    });
+  }
+
+  quizzes.push({ title, questions });
+  localStorage.setItem("quizzes", JSON.stringify(quizzes));
+  alert("Quiz Saved!");
+  goHome();
+}
+
+// Display Quizzes
+function displayQuizzes() {
+  let list = document.getElementById("quizList");
+  list.innerHTML = "";
+
+  quizzes.forEach((q, i) => {
+    let btn = document.createElement("button");
+    btn.innerText = q.title;
+    btn.onclick = () => startQuiz(i);
+    list.appendChild(btn);
+  });
+}
+
+// Start Quiz
+function startQuiz(i) {
+  currentQuiz = quizzes[i];
+  index = 0;
+  score = 0;
+  hideAll();
+  document.getElementById("quiz").classList.remove("hidden");
+  loadQuestion();
+}
+
+// Load Question
+function loadQuestion() {
+  let q = currentQuiz.questions[index];
+  document.getElementById("quizTitle").innerText = currentQuiz.title;
+  document.getElementById("question").innerText = q.q;
+
+  let optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+
+  q.options.forEach(opt => {
+    let div = document.createElement("div");
+    div.className = "option";
+    div.innerText = opt;
+    div.onclick = () => checkAnswer(opt);
+    optionsDiv.appendChild(div);
+  });
+}
+
+// Check Answer
+function checkAnswer(opt) {
+  let q = currentQuiz.questions[index];
+  if (opt === q.answer) score++;
+
+  index++;
+  if (index < currentQuiz.questions.length)
+    loadQuestion();
+  else
+    showResult();
+}
+
+// Show Result
+function showResult() {
+  hideAll();
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("score").innerText =
+    `Score: ${score}/${currentQuiz.questions.length}`;
+
+  let ansDiv = document.getElementById("answers");
+  ansDiv.innerHTML = "";
+
+  currentQuiz.questions.forEach(q => {
+    ansDiv.innerHTML += `<p>✔ ${q.q} <br> Answer: ${q.answer}</p>`;
+  });
+}
+</script>
+
+</body>
+</html>
